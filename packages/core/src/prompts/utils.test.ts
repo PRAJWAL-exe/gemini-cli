@@ -13,6 +13,7 @@ import {
 } from './utils.js';
 import type { Config } from '../config/config.js';
 import type { ToolRegistry } from '../tools/tool-registry.js';
+import { homedir } from '../utils/paths.js';
 
 vi.mock('../utils/paths.js', () => ({
   homedir: vi.fn().mockReturnValue('/mock/home'),
@@ -139,6 +140,24 @@ describe('resolvePathFromEnv', () => {
     expect(result.isDisabled).toBe(false);
   });
 
+  it.each([
+    ['win32', 'C:\\Users\\testuser', 'C:\\Users\\testuser\\system.md'],
+    ['linux', '/mock/home', path.posix.resolve('~\\system.md')],
+  ])(
+    'should resolve a tilde with backslash on %s',
+    (platform, home, expected) => {
+      const originalPlatform = process.platform;
+      Object.defineProperty(process, 'platform', { value: platform });
+      vi.mocked(homedir).mockReturnValue(home);
+      try {
+        expect(resolvePathFromEnv('~\\system.md').value).toBe(expected);
+      } finally {
+        vi.mocked(homedir).mockReturnValue('/mock/home');
+        Object.defineProperty(process, 'platform', { value: originalPlatform });
+      }
+    },
+  );
+
   it('should resolve a bare tilde to the home directory', () => {
     const result = resolvePathFromEnv('~');
     expect(result.isSwitch).toBe(false);
@@ -146,8 +165,7 @@ describe('resolvePathFromEnv', () => {
     expect(result.isDisabled).toBe(false);
   });
 
-  it('should handle home directory resolution failure gracefully', async () => {
-    const { homedir } = await import('../utils/paths.js');
+  it('should handle home directory resolution failure gracefully', () => {
     vi.mocked(homedir).mockImplementationOnce(() => {
       throw new Error('No home directory');
     });

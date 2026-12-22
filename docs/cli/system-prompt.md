@@ -37,7 +37,8 @@ via a `.gemini/.env` file. See
   - `GEMINI_SYSTEM_MD=/absolute/path/to/my-system.md`
   - Relative paths are supported and resolved from the current working
     directory.
-  - Tilde expansion is supported (for example, `~/my-system.md`).
+  - Use `~/my-system.md` for a file in your home directory. On Windows, you can
+    also use `~\my-system.md`.
 
 - Disable the override (use built‑in prompt):
   - `GEMINI_SYSTEM_MD=false` or `GEMINI_SYSTEM_MD=0` or unset the variable.

@@ -33,14 +33,21 @@ export function resolvePathFromEnv(envVar?: string): ResolvedPath {
     return { isSwitch: true, value: lowerEnvVar, isDisabled };
   }
 
+  const isWindows = process.platform === 'win32';
+  const pathModule = isWindows ? path.win32 : path.posix;
+
   let customPath = trimmedEnvVar;
-  if (customPath.startsWith('~/') || customPath === '~') {
+  if (
+    customPath === '~' ||
+    customPath.startsWith('~/') ||
+    (isWindows && customPath.startsWith('~\\'))
+  ) {
     try {
       const home = homedir();
       if (customPath === '~') {
         customPath = home;
       } else {
-        customPath = path.join(home, customPath.slice(2));
+        customPath = pathModule.join(home, customPath.slice(2));
       }
     } catch (error) {
       debugLogger.warn(
@@ -53,7 +60,7 @@ export function resolvePathFromEnv(envVar?: string): ResolvedPath {
 
   return {
     isSwitch: false,
-    value: path.resolve(customPath),
+    value: pathModule.resolve(customPath),
     isDisabled: false,
   };
 }
