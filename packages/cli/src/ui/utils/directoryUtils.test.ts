@@ -86,6 +86,18 @@ describe('directoryUtils', () => {
       expect(expandHomeDir('~/Documents')).toBe(expected);
     });
 
+    it('should expand a Windows home-relative directory', () => {
+      const originalPlatform = process.platform;
+      Object.defineProperty(process, 'platform', { value: 'win32' });
+      try {
+        expect(expandHomeDir('~\\Documents')).toBe(
+          path.win32.join(mockHomeDir, 'Documents'),
+        );
+      } finally {
+        Object.defineProperty(process, 'platform', { value: originalPlatform });
+      }
+    });
+
     it('should expand %userprofile% on Windows', () => {
       if (process.platform === 'win32') {
         const expected = path.join(mockHomeDir, 'Desktop');
